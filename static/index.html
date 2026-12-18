@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart City Traffic Predictor</title>
+<link rel="stylesheet" href="/static/style.css?v=20261201-present-only-1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="/static/app.js?v=20261201-present-high-2" defer></script>
+</head>
+<body>
+<section id="login-screen" class="login-screen">
+  <div class="login-card">
+    <div class="login-icon" aria-hidden="true">SC</div>
+    <p class="eyebrow">SMART CITY TRAFFIC</p>
+    <h1>Welcome to your traffic dashboard</h1>
+    <p class="login-copy">Compare traffic conditions, predict congestion, and explore safer route options across six demonstration cities.</p>
+    <form id="demo-login">
+      <label for="display-name">Your name</label>
+      <input id="display-name" type="text" maxlength="40" placeholder="Enter your name" autocomplete="name" required>
+      <button type="submit">Continue to dashboard</button>
+    </form>
+    <p class="demo-only">Demo screen only. No account is verified and no password or personal data is sent.</p>
+  </div>
+</section>
+<div id="dashboard" hidden>
+<div class="app-shell">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">SC</div>
+    <div class="brand-copy"><strong>Smart City</strong><span>Traffic Control</span></div>
+  </div>
+  <nav class="sidebar-nav" aria-label="Dashboard navigation">
+    <a href="#overview-screen" aria-current="page"><span class="nav-icon">00</span><span>Overview</span></a>
+    <a href="#traffic-screen"><span class="nav-icon">01</span><span>Traffic map &amp; routes</span></a>
+    <a href="#assistant-screen"><span class="nav-icon">02</span><span>AI assistant</span></a>
+    <a href="#predictions-screen"><span class="nav-icon">03</span><span>Predictions</span></a>
+    <a href="#city-overview-screen"><span class="nav-icon">04</span><span>City overview</span></a>
+    <a href="#review-screen"><span class="nav-icon">05</span><span>Review 2</span></a>
+    <a href="#guide-screen"><span class="nav-icon">06</span><span>Project guide</span></a>
+    <a href="#implementation-screen"><span class="nav-icon">07</span><span>Implementation</span></a>
+    <a href="#evaluation-screen"><span class="nav-icon">08</span><span>Model evaluation</span></a>
+  </nav>
+  <div class="sidebar-foot">Operations view<br>Demo environment · v1.0</div>
+</aside>
+<div class="dashboard-main">
+<header>
+  <div class="hero">
+    <div>
+      <p id="screen-eyebrow" class="eyebrow">Operations overview</p>
+      <h1 id="screen-title">Smart City Traffic Dashboard</h1>
+    </div>
+    <div class="header-actions">
+      <span id="welcome-name" class="welcome-name"></span>
+      <span class="data-badge">Synthetic demo data</span>
+      <button id="logout" class="secondary-button" type="button">Exit</button>
+    </div>
+  </div>
+</header>
+<main>
+<section id="overview-screen" class="dashboard-screen active">
+<section class="summary-grid" aria-label="Project overview">
+  <article class="summary-card"><strong>6</strong><span>Cities</span></article>
+  <article class="summary-card"><strong>90</strong><span>Areas covered</span></article>
+  <article class="summary-card"><strong>Hourly</strong><span>Demo records</span></article>
+  <article class="summary-card project-tool-card">
+    <div><strong>AI + scenario</strong><span>Project tools</span></div>
+    <div class="project-tool-actions">
+      <button id="quickPredict" type="button">Predict</button>
+      <button id="quickScenario" type="button">Scenario</button>
+    </div>
+  </article>
+</section>
+<p class="data-note"><b>Data note:</b> All included traffic records are synthetic demonstration data, not live measured traffic.</p>
+<a class="card project-overview-link" href="#guide-screen">
+  <h2>How this project works</h2>
+  <p class="card-intro">Learn how to explore traffic, predict congestion, and compare routes.</p>
+  <span class="project-overview-action">Open project guide →</span>
+</a>
+<p class="small">Choose a feature from the dashboard menu to open it in its own screen. Traffic map and route planning are together.</p>
+</section>
+<section id="traffic-screen" class="dashboard-screen">
+<div class="grid">
+<section id="city-traffic" class="card traffic-card"><h2>City traffic</h2><p class="card-intro">The map shows live TomTom flow when available. Selected route markers show live speeds; other area markers use the latest included sample labels.</p><label for="city">Select city</label><select id="city"></select><button id="loadTraffic" type="button">Refresh area data</button><div id="traffic-map" class="map-canvas" role="application" aria-label="Map showing traffic areas, live traffic flow, and selected routes"></div><div class="map-legend"><span class="legend-item"><i class="legend-dot" style="background:#25845a"></i>Low sample</span><span class="legend-item"><i class="legend-dot" style="background:#e99a20"></i>Medium sample</span><span class="legend-item"><i class="legend-dot" style="background:#d83b3b"></i>High sample</span><span class="legend-item"><i class="legend-dot" style="background:#2563eb"></i>Selected area live speed</span><span class="legend-item"><i class="legend-dot route-dot"></i>Suggested route</span><span class="legend-item"><i class="legend-live-traffic"></i>TomTom live flow</span></div><div id="trafficMapStatus" class="location-status" aria-live="polite">Checking live traffic map...</div><div id="traffic" class="result" aria-live="polite">Loading area data...</div></section>
+<section id="route-planning" class="card route-card">
+  <h2>Plan your route</h2>
+  <p class="card-intro">Choose a starting area and destination to compare driving routes. Junction counts are approximate intersections, not verified traffic-signal counts.</p>
+  <div id="routeProviderStatus" class="route-provider-status" aria-live="polite">Checking live-route provider...</div>
+  <div class="route-fields">
+    <div><label for="routeOrigin">Starting area</label><select id="routeOrigin"></select></div>
+    <div><label for="routeDestination">Destination</label><select id="routeDestination"></select></div>
+  </div>
+  <section class="live-speed-panel" aria-labelledby="live-speed-title">
+    <h3 id="live-speed-title">Selected-area speed comparison</h3>
+    <p class="route-note">Current speeds compared with free-flow reference for the start and destination.</p>
+    <div id="live-speed-chart" class="live-speed-chart" aria-live="polite">Waiting for selected-area traffic data...</div>
+    <div id="live-speed-analysis" class="result" aria-live="polite">Speed analysis will appear when selected-area data loads.</div>
+  </section>
+  <div id="route-insight" class="route-insight result" aria-live="polite">Choose a start and destination to compare their latest area traffic.</div>
+  <div id="route-congestion" class="result" aria-live="polite">Congestion prediction will appear for both selected areas.</div>
+  <button id="findRoutes" type="button">Find alternative routes</button>
+  <div id="routes" class="result" aria-live="polite">Choose a start and destination to compare routes.</div>
+</section>
+</div>
+</section>
+<section id="assistant-screen" class="dashboard-screen">
+  <section class="card assistant-card">
+    <div class="assistant-header">
+      <div>
+        <h2>AI traffic assistant</h2>
+        <p class="card-intro">Ask any natural-language traffic question across all 6 cities and 90 areas: area analytics, multi-area or cross-city comparisons, time-of-day patterns, ML congestion predictions, or general traffic/model concepts. Runs deterministically in Flask without an external LLM.</p>
+      </div>
+      <button id="assistantClear" class="secondary-button" type="button">Clear chat</button>
+    </div>
+    <div class="assistant-suggestions" aria-label="Example questions">
+      <button type="button" class="assistant-prompt" data-assistant-prompt="Compare Andheri in Mumbai and Gachibowli in Hyderabad">Compare across cities</button>
+      <button type="button" class="assistant-prompt" data-assistant-prompt="What are the peak hours in Pune?">Peak hours in Pune</button>
+      <button type="button" class="assistant-prompt" data-assistant-prompt="Predict congestion in Whitefield if speed is 15 km/h and 550 vehicles at 9 am">ML prediction with inputs</button>
+      <button type="button" class="assistant-prompt" data-assistant-prompt="Which city has the highest congestion overall?">All-city comparison</button>
+      <button type="button" class="assistant-prompt" data-assistant-prompt="Explain how Random Forest and Logistic Regression are evaluated in this project">Project ML explanation</button>
+    </div>
+    <div id="assistantMessages" class="assistant-messages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="assistant-message assistant-reply">
+        <span class="assistant-meta">Assistant Help</span>
+        <p>Hello! Ask me any traffic question across Bengaluru, Chennai, Delhi, Hyderabad, Mumbai, or Pune. I can analyze synthetic records, compare areas, run ML predictions, and answer follow-up questions.</p>
+      </div>
+    </div>
+    <div id="assistantLoading" class="assistant-loading" hidden aria-live="polite">Analyzing traffic query...</div>
+    <form id="assistantForm" class="assistant-form">
+      <label for="assistantQuestion">Your question</label>
+      <textarea id="assistantQuestion" rows="2" maxlength="500" placeholder="Ask about any city, area, comparison, time pattern, ML prediction, or traffic concept..." required></textarea>
+      <button id="assistantSubmit" type="submit">Ask the assistant</button>
+    </form>
+    <p id="assistantDisclaimer" class="assistant-disclaimer">Dataset-derived numbers come from the included synthetic demonstration dataset (not live traffic). ML probabilities are model estimates, not guaranteed outcomes.</p>
+  </section>
+</section>
+<section id="predictions-screen" class="dashboard-screen">
+<div class="grid">
+<section id="prediction-panel" class="card prediction-card"><h2>Congestion prediction</h2>
+<p class="card-intro">Prediction uses the selected city's current India Standard Time, live TomTom speeds when available, and the latest included samples for vehicle counts and rainfall. The clock updates every minute; live speeds refresh every five minutes and when you return to this tab.</p>
+<p id="prediction-context" class="prediction-context" aria-live="polite">Waiting for the selected route's traffic data...</p>
+<div class="input-grid">
+  <div><label for="speed">Average route speed (km/h)</label><input id="speed" type="number" value="18" min="0"></div>
+  <div><label for="free">Free-flow speed (km/h)</label><input id="free" type="number" value="50" min="0"></div>
+  <div><label for="hourName">Current city hour, IST</label><input id="hourName" type="text" value="Loading..." readonly><input id="hour" type="hidden" value="9"></div>
+  <div><label for="dayName">Current weekday</label><input id="dayName" type="text" value="Tuesday" readonly><input id="day" type="hidden" value="1"></div>
+  <div><label for="rain">Rainfall (mm)</label><input id="rain" type="number" value="0" min="0"></div>
+  <div><label for="vehicleCount">Average estimated vehicles</label><input id="vehicleCount" type="number" value="500" min="0"></div>
+</div>
+<p id="prediction-clock" class="prediction-context" aria-live="polite">Current city time: loading...</p>
+<button id="predict" type="button">Predict using current data</button><div id="prediction" class="result" aria-live="polite">Preparing current-data prediction...</div></section>
+<section class="card simulator-card"><h2>Traffic solution simulator</h2>
+<p class="card-intro">The estimate refreshes automatically for the selected start area. Change the diversion or waiting time and run it again to compare a scenario.</p>
+<label for="vehicles">Vehicles at selected start area</label><input id="vehicles" type="number" value="800" min="0">
+<label for="divert">Vehicles diverted (%)</label><input id="divert" type="number" value="15" min="0" max="50">
+<label for="wait">Waiting time before (minutes)</label><input id="wait" type="number" value="12">
+<button id="simulate" type="button">Run scenario</button><div id="simulation" class="result" aria-live="polite">Preparing sample scenario...</div></section>
+</div>
+<p class="small">Predictions and scenario results are estimates from synthetic demonstration data, not verified live forecasts.</p>
+</section>
+<section id="city-overview-screen" class="dashboard-screen">
+<section id="city-wide" class="card all-city-card">
+  <h2>AI traffic prediction · selected city</h2>
+  <p class="card-intro">The graph and area table show present traffic pressure for the latest included sample in each area: High, Medium, or Low, plus the separate AI model prediction.</p>
+  <button id="predictAllCities" type="button">Predict traffic for selected city</button>
+  <div id="all-city-summary" class="result" aria-live="polite">Select a city, then run the AI model to see its area estimates.</div>
+  <h3 class="city-prediction-heading">Present congestion across all areas</h3>
+  <div id="all-city-chart" class="city-prediction-chart" aria-live="polite">Prediction graph will appear automatically.</div>
+  <div id="all-city-analysis" class="result" aria-live="polite">Analysis will appear with the prediction graph.</div>
+  <div id="all-city-table" class="traffic-scroll"></div>
+  <p class="route-note">Demonstration estimates from synthetic records, not live traffic forecasts.</p>
+</section>
+<section class="card peak-card">
+  <h2>Peak-hour estimate</h2>
+  <p class="card-intro">Historical sample pattern for the selected starting and destination areas.</p>
+  <div id="peak-summary" class="result" aria-live="polite">Loading peak-hour estimate...</div>
+  <button id="predictPeak" type="button">Check congestion at estimated peak hour</button>
+  <div id="peak-chart" class="hour-chart" role="img" aria-label="Hourly high congestion frequency chart"></div>
+  <p class="route-note">Estimated from the included synthetic dataset; this is not a live forecast.</p>
+</section>
+</section>
+<section id="review-screen" class="dashboard-screen">
+<section id="review-two" class="card review-section" aria-labelledby="review-title">
+  <div class="review-heading">
+    <div>
+      <h2 id="review-title">Core Data Science Development &amp; Exploratory Analysis</h2>
+      <p class="card-intro">Dataset profile, quality checks, transformations, and model-feature diagnostics from the included traffic dataset.</p>
+    </div>
+    <span id="eda-status" class="review-status" aria-live="polite">Loading data profile</span>
+  </div>
+  <div class="eda-kpis">
+    <article><strong id="eda-record-count">--</strong><span>traffic records</span></article>
+    <article><strong id="eda-feature-count">--</strong><span>dataset columns</span></article>
+    <article><strong id="eda-area-count">--</strong><span>city areas</span></article>
+    <article><strong id="eda-null-count">--</strong><span>incomplete training rows</span></article>
+  </div>
+  <div class="eda-grid">
+    <article class="review-card">
+      <span class="review-number">01 · EXPLORATORY DATA ANALYSIS</span>
+      <h3>Class balance and hourly pattern</h3>
+      <p class="eda-caption">Congestion label distribution across the full dataset.</p>
+      <div id="eda-class-chart" class="eda-class-chart" aria-label="Congestion label distribution"></div>
+      <p class="eda-caption">Share of samples labeled High by hour of day.</p>
+      <div id="eda-hour-chart" class="eda-hour-chart" role="img" aria-label="High congestion share by hour"></div>
+      <h4>Feature association with congestion</h4>
+      <div id="eda-associations" class="traffic-scroll"></div>
+      <p class="review-demo">Spearman rank correlations show association, not causation.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">02 · DATA CLEANSING &amp; IMPUTATION</span>
+      <h3>Dataset quality checks</h3>
+      <p class="eda-caption">Counts are calculated from the data file at request time.</p>
+      <ul id="eda-quality-checks" class="review-checks"><li>Loading dataset checks...</li></ul>
+      <p class="review-demo">Training drops rows missing required feature/label values. No imputation was necessary in the current dataset because the checked training columns are complete. No duplicate removal or outlier clipping is applied.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">03 · FEATURE TRANSFORMATION &amp; SCALING</span>
+      <h3>Preparation for the classifier</h3>
+      <p id="eda-transform-note">Loading transformation details...</p>
+      <p class="review-demo">Review evidence: target-label encoding and timestamp-derived hour/day attributes; tree-based model inputs remain on their original numeric scales.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">04 · FEATURE SELECTION &amp; DIMENSIONALITY</span>
+      <h3>Random Forest feature-importance ranking</h3>
+      <p class="eda-caption">Embedded importance scores rank the model's current inputs.</p>
+      <div id="eda-feature-chart" class="eda-feature-chart"></div>
+      <p id="eda-selection-note" class="review-demo">Loading feature-selection details...</p>
+      <div id="eda-top-explanations" class="eval-feature-list"></div>
+      <p class="review-demo">Importance is a model-based diagnostic, not a statistical significance test. All current features are retained; dimensionality reduction has not been applied.</p>
+    </article>
+  </div>
+  <p id="eda-note" class="review-run">Loading dataset notes...</p>
+</section>
+<p class="small">Exploratory analysis is based on the included synthetic demonstration dataset.</p>
+</section>
+<section id="guide-screen" class="dashboard-screen">
+  <section class="card">
+    <h2>How this project works</h2>
+    <p class="card-intro">This dashboard demonstrates how AI and traffic data can help explore congestion and compare travel options.</p>
+    <div class="project-feature-grid">
+      <article><h2>1. Explore traffic</h2><p>Select a city to view area markers and TomTom live traffic flow. Choose a starting area and destination to compare routes.</p></article>
+      <article><h2>2. Predict congestion</h2><p>The model estimates Low, Medium, or High congestion from speed, vehicle count, rainfall, time, and route conditions. Predictions use synthetic training data.</p></article>
+      <article><h2>3. Compare routes</h2><p>Choose a start and destination to view route alternatives, distance, travel time, and traffic delay when available.</p></article>
+    </div>
+    <p class="route-note">Route estimates are not guaranteed outcomes. Traffic predictions are demonstrations, not verified live traffic forecasts.</p>
+  </section>
+  <p class="small">Use the dashboard menu to return to Overview or open another feature.</p>
+</section>
+<section id="implementation-screen" class="dashboard-screen">
+<section id="implementation-review" class="card review-section" aria-labelledby="implementation-title">
+  <div class="review-heading">
+    <div>
+      <p class="eyebrow">Implementation &amp; progress</p>
+      <h2 id="implementation-title">Implemented features and preliminary tests</h2>
+      <p class="card-intro">Demonstrate the AI model, the way traffic data supports decisions, the integrated application, and the checks completed so far.</p>
+    </div>
+    <span class="review-status">PRELIMINARY</span>
+  </div>
+  <div class="implementation-grid">
+    <article class="review-card">
+      <span class="review-number">01 · AI ALGORITHMS &amp; TECHNIQUES</span>
+      <h3>Congestion prediction and route search</h3>
+      <p>A scikit-learn Random Forest Classifier with 100 trees predicts Low, Medium, or High congestion from six traffic/time features. It also exposes class probabilities. Alternative driving routes and mapped junction estimates are requested from TomTom when configured, otherwise OSRM.</p>
+      <p class="review-demo"><b>Approach note:</b> the model is trained locally; route graph search is performed by the routing provider, not implemented as a custom search algorithm in this project.</p>
+      <p class="review-demo"><b>Demonstrate:</b> run a route prediction, compare confidence probabilities, then request alternative routes.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">02 · KNOWLEDGE REPRESENTATION &amp; REASONING</span>
+      <h3>Structured traffic facts lead to estimates</h3>
+      <p>Traffic is represented as city/area/road records with timestamps, coordinates, numeric measurements, and a congestion label. The dashboard compares selected-area samples; peak hours are ranked by high-congestion share, then average speed. The scenario tool estimates remaining vehicles from the diversion percentage.</p>
+      <p class="review-demo"><b>Reasoning limits:</b> predictions and scenario calculations are estimates from synthetic records, not live observations or traffic-control commands.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">03 · INTEGRATION &amp; SYSTEM DEVELOPMENT</span>
+      <h3>Model, API, map, and interface working together</h3>
+      <p>Flask serves traffic, prediction, peak-hour, city-wide prediction, routing, and scenario endpoints. The browser JavaScript connects these APIs to the dashboard. The model is loaded from a joblib bundle, and Leaflet displays area markers and route geometry.</p>
+      <p class="review-demo"><b>Demonstrate:</b> change city and route areas, observe refreshed traffic and predictions, inspect the city-wide table, and view the route on the map.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">04 · AI ASSISTANT</span>
+      <h3>Local rule-based traffic assistant (not an LLM)</h3>
+      <p>The assistant matches question keywords to traffic intents, then builds answers from the selected city's included samples and local model predictions. It runs in the Flask application without an external language model, API key, or transfer of traffic questions to an AI provider.</p>
+      <p class="review-demo"><b>Current limitation:</b> replies follow predefined rules and are not generated by a Large Language Model.</p>
+    </article>
+    <article class="review-card">
+      <span class="review-number">05 · PROGRESS &amp; INITIAL TESTING</span>
+      <h3>Local functional smoke-check results</h3>
+      <ul class="review-checks">
+        <li><span>City and area catalogue</span><b class="eda-check-pass">PASS · 6 cities / 90 areas</b></li>
+        <li><span>Selected-city traffic</span><b class="eda-check-pass">PASS · 15 areas</b></li>
+        <li><span>Single and city-wide prediction</span><b class="eda-check-pass">PASS · 15 area results</b></li>
+        <li><span>Peak-hour analysis</span><b class="eda-check-pass">PASS · response returned</b></li>
+        <li><span>Diversion scenario</span><b class="eda-check-pass">PASS · 800 → 680 at 15%</b></li>
+      </ul>
+      <p class="review-demo">These are local functional checks, not a model-accuracy or live-traffic evaluation. Accuracy, robustness, and real-world validation remain future work.</p>
+    </article>
+  </div>
+</section>
+<p class="small">College prototype only. Predictions and simulated changes are estimates, not verified live forecasts, guaranteed outcomes, or real traffic-signal control.</p>
+</section>
+<section id="evaluation-screen" class="dashboard-screen">
+<section id="model-evaluation" class="card review-section" aria-labelledby="eval-title">
+  <div class="review-heading">
+    <div>
+      <p class="eyebrow">Independent evaluation</p>
+      <h2 id="eval-title">Model Evaluation &amp; Comparison</h2>
+      <p class="card-intro">Stratified 80/20 train/test evaluation with preprocessing fit only on training data. Cross-validation metrics are kept separate from independent test-set results.</p>
+    </div>
+    <span id="eval-status" class="review-status" aria-live="polite">Loading evaluation</span>
+  </div>
+  <div class="eda-kpis">
+    <article><strong id="eval-selected-model">--</strong><span>selected model</span></article>
+    <article><strong id="eval-test-accuracy">--</strong><span>independent test accuracy</span></article>
+    <article><strong id="eval-test-balanced">--</strong><span>test balanced accuracy</span></article>
+    <article><strong id="eval-split-summary">--</strong><span>stratified train / test split</span></article>
+  </div>
+  <div class="eda-grid">
+    <article class="review-card eval-full-width">
+      <span class="review-number">01 · MODEL COMPARISON</span>
+      <h3>Random Forest vs. Decision Tree vs. Logistic Regression</h3>
+      <p class="eda-caption">Three-fold stratified cross-validation (training split) compared alongside independent 20% holdout test-set results.</p>
+      <div id="eval-comparison-table" class="traffic-scroll">Loading model comparison...</div>
+    </article>
+    <article class="review-card">
+      <span class="review-number">02 · CONFUSION MATRIX</span>
+      <h3>Actual vs. Predicted Classes (Test Set)</h3>
+      <p class="eda-caption">Rows represent actual congestion classes; columns represent predicted classes for the selected model.</p>
+      <div id="eval-confusion-matrix" class="traffic-scroll">Loading confusion matrix...</div>
+    </article>
+    <article class="review-card">
+      <span class="review-number">03 · CLASSIFICATION REPORT</span>
+      <h3>Precision, Recall, F1-Score &amp; Support</h3>
+      <p class="eda-caption">Per-class performance on the independent stratified test set for Low, Medium, and High congestion.</p>
+      <div id="eval-classification-report" class="traffic-scroll">Loading classification report...</div>
+    </article>
+    <article class="review-card eval-full-width">
+      <span class="review-number">04 · FEATURE ANALYSIS</span>
+      <h3>Spearman Correlation &amp; Random Forest Feature Importance</h3>
+      <p class="eda-caption">Top-ranked feature explanations from the synthetic dataset. Correlations show association only, not causation; all 6 features are retained.</p>
+      <div id="eval-feature-summary" class="eval-feature-list">Loading feature analysis...</div>
+    </article>
+  </div>
+  <p id="eval-note" class="review-run">Loading evaluation notes...</p>
+</section>
+<p class="small">Evaluation metrics reflect the included synthetic demonstration dataset only, not real-world traffic data.</p>
+</section>
+</main>
+</div>
+</div>
+</div>
+</body></html>
